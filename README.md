@@ -27,6 +27,7 @@ records and the shared glossary:
 - [Topics](docs/topics/index.md) -- one page per project, plus how to contribute
 - [Decisions](docs/adr/index.md) -- architecture decision records
 - [Glossary](docs/glossary.md) -- shared vocabulary
+- [Discord agent roster](docs/discord-agent-roster.md) -- quiet-mode config, least-privilege permissions, and role scoping ([YAML](docs/discord-agent-roster.yaml)) for reviewing the sovereign Discord specialist bots
 - [The wiki](https://occupysaas.miraheze.org/) -- where people browse and edit; [wiki/README.md](wiki/README.md) says how it and this repository stay in step
 
 ## Get it working

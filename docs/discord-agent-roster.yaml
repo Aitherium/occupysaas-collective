@@ -1,0 +1,301 @@
+# OccupySaaS Discord Agent Roster Policy (Review Package)
+#
+# Declarative guild policy for bringing the 7 sovereign Aitherium specialist bots
+# alongside Aither in the OccupySaaS Discord server without command bloat or
+# channel noise.
+#
+# Review notes:
+# - Public Discord application IDs only — ZERO bot tokens, secrets, internal IPs,
+#   or private guild/user IDs belong in this file.
+# - Every bot uses least-privilege chat permissions (277025508416): NO Administrator,
+#   NO Manage Server/Channels/Roles/Messages/Webhooks, NO Kick/Ban/Timeout,
+#   NO Mention Everyone, NO Voice auto-join.
+# - Any server manager (Manage Server / Administrator) can edit any command's
+#   allowed roles live in Discord via `/command-role set|clear|list`.
+
+version: 1
+server: occupysaas
+review_status: proposed
+
+quiet_defaults:
+  # Bots only speak when directly @mentioned, invoked by /slash command, or DMed.
+  interaction_mode: mention_and_slash_only
+  # Zero scheduled announcements, welcome blasts, or unsolicited channel chatter.
+  unsolicited_broadcasts: false
+  # Specialist bots never join voice channels automatically.
+  auto_join_voice: false
+  # Replies set allowed_mentions.parse=[] so bots can never ping @everyone, @here, or roles.
+  allowed_mentions_parse: []
+  # Public answers longer than 700 chars post a 1-3 sentence summary in-channel and
+  # send the full response to the asker via DM (or a reply thread if DMs are closed).
+  public_reply_max_chars: 700
+  # Default reply visibility (server managers can switch per bot with `/settings visibility`).
+  reply_visibility_default: public
+  reply_visibility_options: [public, private, bot_channel]
+  # Any member can say `@<Bot> mute` or `@<Bot> be quiet` in a channel/thread; persists
+  # across restarts until that member or a server manager says `unmute`.
+  durable_channel_mute: true
+  # Specialist bots mount zero collective/community plugin packs so commands are not
+  # duplicated across bots.
+  duplicate_packs_disabled: true
+  # When a command role rule matches, callers without an allowed role receive an
+  # ephemeral refusal naming the required role(s). Server managers are never locked out.
+  fail_closed_role_scoping: true
+
+permissions:
+  integer: 277025508416
+  aither_minimal_baseline_integer: 84992
+  oauth_scopes:
+    - bot
+    - applications.commands
+  administrator: false
+  granted:
+    - name: ADD_REACTIONS
+      bit: 6
+      value: 64
+      reason: Acknowledge requests or status with emoji reactions
+    - name: VIEW_CHANNEL
+      bit: 10
+      value: 1024
+      reason: Read channels where the bot is explicitly permitted
+    - name: SEND_MESSAGES
+      bit: 11
+      value: 2048
+      reason: Reply when @mentioned or invoked via slash commands
+    - name: EMBED_LINKS
+      bit: 14
+      value: 16384
+      reason: Render structured cards and linked citations cleanly
+    - name: ATTACH_FILES
+      bit: 15
+      value: 32768
+      reason: Attach diffs, diagrams, specs, or generated visual assets
+    - name: READ_MESSAGE_HISTORY
+      bit: 16
+      value: 65536
+      reason: Read surrounding thread context when explicitly asked
+    - name: USE_APPLICATION_COMMANDS
+      bit: 31
+      value: 2147483648
+      reason: Respond to scoped slash commands
+    - name: SEND_MESSAGES_IN_THREADS
+      bit: 38
+      value: 274877906944
+      reason: Answer inside project and issue threads without cluttering main channels
+  explicitly_excluded:
+    - ADMINISTRATOR
+    - MANAGE_GUILD
+    - MANAGE_CHANNELS
+    - MANAGE_ROLES
+    - MANAGE_WEBHOOKS
+    - MANAGE_MESSAGES
+    - KICK_MEMBERS
+    - BAN_MEMBERS
+    - MODERATE_MEMBERS
+    - MENTION_EVERYONE
+    - CREATE_PUBLIC_THREADS
+    - MANAGE_THREADS
+    - CONNECT
+    - SPEAK
+
+# Shared core slash commands registered per bot (no duplicated community/collective packs
+# on the 7 sovereign specialists).
+core_commands:
+  member:
+    - name: ask
+      description: Ask this specialist directly (supports context, file attachments, and private replies)
+    - name: share
+      description: Re-post your last private answer to the current channel
+    - name: status
+      description: Check bot availability and limits (always open to @everyone)
+    - name: artifact
+      description: Display a saved page or document card
+  server_manager_only:
+    - name: command-role
+      description: Live per-command role scoping (`set`, `clear`, `list`) — requires Manage Server
+    - name: settings
+      description: Configure default reply visibility (`public`, `private`, `bot_channel`) — requires Manage Server
+    - name: model
+      description: Point this bot at OccupySaaS's own OpenAI-compatible model endpoint — requires Manage Server
+    - name: selfhost
+      description: Guided walkthrough for connecting a self-hosted model endpoint — requires Manage Server
+  moderator_only:
+    - name: aither-ignore
+      description: Stop this bot from answering a specific member for N hours (Manage Server / Moderate Members)
+    - name: aither-unignore
+      description: Restore bot responses for a member (Manage Server / Moderate Members)
+
+roster:
+  aither:
+    display_name: Aither
+    application_id: "1470273764708057120"
+    status: already_in_server
+    rollout_wave: existing
+    specialty: General coordinator, community Q&A, onboarding triage, and routing to specialists
+    permissions_integer: 277025508416
+    oauth2_url: "https://discord.com/oauth2/authorize?client_id=1470273764708057120&scope=bot%20applications.commands&permissions=277025508416"
+    commands: [ask, share, status, artifact, settings, command-role, model, selfhost, aither-ignore, aither-unignore]
+    recommended_roles:
+      ask: ["@everyone"]
+      status: ["@everyone"]
+      artifact: ["Verified", "Contributor", "Maintainer"]
+      share: ["Verified", "Contributor", "Maintainer"]
+      settings: ["admin"]
+      command-role: ["admin"]
+
+  atlas:
+    display_name: Atlas
+    application_id: "1566440848521035867"
+    status: staged_for_review
+    rollout_wave: 1
+    specialty: Architecture review, roadmap planning, task decomposition, and stability triage
+    permissions_integer: 277025508416
+    oauth2_url: "https://discord.com/oauth2/authorize?client_id=1566440848521035867&scope=bot%20applications.commands&permissions=277025508416"
+    commands: [ask, share, status, artifact, settings, command-role, model, selfhost, aither-ignore, aither-unignore]
+    recommended_roles:
+      "*": ["Maintainer", "Lead", "Contributor"]
+      status: ["@everyone"]
+      settings: ["admin"]
+      command-role: ["admin"]
+
+  demiurge:
+    display_name: Demiurge
+    application_id: "1566440918687547504"
+    status: staged_for_review
+    rollout_wave: 1
+    specialty: Code implementation, debugging, refactoring, test generation, and technical walkthroughs
+    permissions_integer: 277025508416
+    oauth2_url: "https://discord.com/oauth2/authorize?client_id=1566440918687547504&scope=bot%20applications.commands&permissions=277025508416"
+    commands: [ask, share, status, artifact, settings, command-role, model, selfhost, aither-ignore, aither-unignore]
+    recommended_roles:
+      "*": ["Contributor", "Maintainer", "Builder"]
+      status: ["@everyone"]
+      settings: ["admin"]
+      command-role: ["admin"]
+
+  lyra:
+    display_name: Lyra
+    application_id: "1566440984055910523"
+    status: staged_for_review
+    rollout_wave: 1
+    specialty: Deep research, public-spec verification, citation-backed synthesis, and PR/doc quality checks
+    permissions_integer: 277025508416
+    oauth2_url: "https://discord.com/oauth2/authorize?client_id=1566440984055910523&scope=bot%20applications.commands&permissions=277025508416"
+    commands: [ask, share, status, artifact, settings, command-role, model, selfhost, aither-ignore, aither-unignore]
+    recommended_roles:
+      "*": ["Verified", "Contributor", "Maintainer", "Researcher"]
+      status: ["@everyone"]
+      settings: ["admin"]
+      command-role: ["admin"]
+
+  vera:
+    display_name: Vera
+    application_id: "1566441256521957506"
+    status: staged_for_review
+    rollout_wave: 1
+    specialty: Technical documentation, READMEs, ADRs, specifications, runbooks, and release notes
+    permissions_integer: 277025508416
+    oauth2_url: "https://discord.com/oauth2/authorize?client_id=1566441256521957506&scope=bot%20applications.commands&permissions=277025508416"
+    commands: [ask, share, status, artifact, settings, command-role, model, selfhost, aither-ignore, aither-unignore]
+    recommended_roles:
+      "*": ["Contributor", "Maintainer"]
+      status: ["@everyone"]
+      settings: ["admin"]
+      command-role: ["admin"]
+
+  iris:
+    display_name: Iris
+    application_id: "1566441056130830486"
+    status: staged_for_review
+    rollout_wave: 2
+    specialty: Visual assets, diagrams, UI/product art, image generation, and media refinement
+    permissions_integer: 277025508416
+    oauth2_url: "https://discord.com/oauth2/authorize?client_id=1566441056130830486&scope=bot%20applications.commands&permissions=277025508416"
+    commands: [ask, share, status, artifact, settings, command-role, model, selfhost, aither-ignore, aither-unignore]
+    recommended_roles:
+      "*": ["Verified", "Contributor", "Creator"]
+      status: ["@everyone"]
+      settings: ["admin"]
+      command-role: ["admin"]
+
+  hera:
+    display_name: Hera
+    application_id: "1566441305481941032"
+    status: staged_for_review
+    rollout_wave: 2
+    specialty: Release announcements, community wire summaries, and outreach copy drafts (on-demand only; never auto-posts)
+    permissions_integer: 277025508416
+    oauth2_url: "https://discord.com/oauth2/authorize?client_id=1566441305481941032&scope=bot%20applications.commands&permissions=277025508416"
+    commands: [ask, share, status, artifact, settings, command-role, model, selfhost, aither-ignore, aither-unignore]
+    recommended_roles:
+      "*": ["Maintainer", "Moderator"]
+      status: ["@everyone"]
+      settings: ["admin"]
+      command-role: ["admin"]
+
+  saga:
+    display_name: Saga
+    application_id: "1566441150565585007"
+    status: staged_for_review
+    rollout_wave: 2
+    specialty: Creative writing, storytelling, worldbuilding, and optional community narrative channels
+    permissions_integer: 277025508416
+    oauth2_url: "https://discord.com/oauth2/authorize?client_id=1566441150565585007&scope=bot%20applications.commands&permissions=277025508416"
+    commands: [ask, share, status, artifact, settings, command-role, model, selfhost, aither-ignore, aither-unignore]
+    recommended_roles:
+      "*": ["Verified", "Saga", "Member"]
+      status: ["@everyone"]
+      settings: ["admin"]
+      command-role: ["admin"]
+
+# Baseline role-scoping policy in `awdiscord.command_roles` format.
+# Precedence (fail-closed when a rule matches):
+#   1. Server managers (ADMINISTRATOR / MANAGE_GUILD) and bot operators always pass.
+#   2. Live per-guild `/command-role` overrides beat this baseline.
+#   3. Inside this policy: specific guild_id > default; specific bot > "*";
+#      specific command > "*".
+# Note: OccupySaaS Discord roles (such as Maintainer, Contributor, Builder, Reviewer,
+# or Spec writer) match case-insensitively by name or by exact Discord role ID.
+command_roles_policy:
+  version: 1
+  guilds:
+    default:
+      "*":
+        status: ["@everyone"]
+        card: ["@everyone"]
+        people: ["@everyone"]
+        settings: ["admin"]
+        command-role: ["admin"]
+
+      aither:
+        ask: ["@everyone"]
+        artifact: ["Verified", "Contributor", "Maintainer"]
+        share: ["Verified", "Contributor", "Maintainer"]
+
+      demiurge:
+        "*": ["Contributor", "Maintainer", "Builder"]
+        status: ["@everyone"]
+
+      lyra:
+        "*": ["Verified", "Contributor", "Maintainer", "Researcher"]
+        status: ["@everyone"]
+
+      vera:
+        "*": ["Contributor", "Maintainer"]
+        status: ["@everyone"]
+
+      atlas:
+        "*": ["Maintainer", "Lead", "Contributor"]
+        status: ["@everyone"]
+
+      hera:
+        "*": ["Maintainer", "Moderator"]
+        status: ["@everyone"]
+
+      iris:
+        "*": ["Verified", "Contributor", "Creator"]
+        status: ["@everyone"]
+
+      saga:
+        "*": ["Verified", "Saga", "Member"]
+        status: ["@everyone"]
